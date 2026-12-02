@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="Landslide Articuli">
+  <meta name="description" content="An interactive 3D view of the landslide on Alicudi, in the Aeolian Islands.">
+  <meta name="theme-color" content="#0e2029">
+  <title>Landslide Alicudi</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body {
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #0e2029;
+      color: #f2f1e8;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    main {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+    #status {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 24px;
+      text-align: center;
+      pointer-events: none;
+    }
+    #status[hidden] { display: none; }
+  </style>
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+  <main aria-label="Landslide Alicudi">
+    <canvas id="view" tabindex="0" aria-label="Interactive 3D scene. Drag to orbit. Use two fingers to pan and pinch to zoom, or use the arrow keys to pan and Home to reset."></canvas>
+    <p id="status" role="status">Loading 3D scene…</p>
+  </main>
+</body>
+</html>
