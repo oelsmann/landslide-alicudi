@@ -18,6 +18,11 @@
       font: 16px/1.5 system-ui, sans-serif;
     }
     main {
+      --edge: clamp(12px, 2.4vw, 28px);
+      --left: max(var(--edge), env(safe-area-inset-left));
+      --right: max(var(--edge), env(safe-area-inset-right));
+      --bottom: max(var(--edge), env(safe-area-inset-bottom));
+      --panel: #0e2029e8;
       position: fixed;
       inset: 0;
       overflow: hidden;
@@ -42,13 +47,100 @@
       pointer-events: none;
     }
     #status[hidden] { display: none; }
+    .about {
+      position: absolute;
+      bottom: var(--bottom);
+      left: var(--left);
+      width: max-content;
+      max-width: min(22rem, calc(100% - var(--left) - var(--right) - 9.25rem));
+      border: 1px solid #ffffff40;
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .about summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      min-height: 44px;
+      padding: 0 12px;
+      list-style: none;
+      cursor: pointer;
+    }
+    .about summary::-webkit-details-marker { display: none; }
+    .about-title {
+      font: 500 clamp(17px, 2.2vw, 22px)/1.1 Georgia, serif;
+      padding: 8px 0;
+    }
+    .about-toggle { color: #e3be80; font-size: 20px; line-height: 1; }
+    .about-toggle::before { content: "+"; }
+    .about[open] .about-toggle::before { content: "−"; }
+    .about-body {
+      box-sizing: border-box;
+      max-height: calc(100dvh - var(--bottom) - 62px - env(safe-area-inset-top));
+      overflow-y: auto;
+      padding: 0 12px 12px;
+      color: #dde5e6;
+      font-size: 14px;
+    }
+    .about-body p { margin: 0 0 8px; }
+    .about-body p:last-child { margin-bottom: 0; }
+    .about-body a { color: #f0cc90; text-underline-offset: 3px; }
+    .camera-pan {
+      position: absolute;
+      right: var(--right);
+      bottom: var(--bottom);
+      display: grid;
+      grid-template-areas: ". up ." "left down right";
+      gap: 4px;
+      pointer-events: none;
+    }
+    .camera-pan button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid #ffffff50;
+      border-radius: 8px;
+      background: var(--panel);
+      color: inherit;
+      font: 21px/1 system-ui, sans-serif;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+    .camera-pan button:hover { background: #264049; }
+    .camera-pan button:active { background: #38555c; }
+    .camera-pan button:disabled { opacity: .55; cursor: default; }
+    .about summary:focus-visible, .camera-pan button:focus-visible {
+      outline: 2px solid #f0cc90;
+      outline-offset: 2px;
+    }
+    [data-pan="ArrowUp"] { grid-area: up; }
+    [data-pan="ArrowLeft"] { grid-area: left; }
+    [data-pan="ArrowDown"] { grid-area: down; }
+    [data-pan="ArrowRight"] { grid-area: right; }
   </style>
-  <script type="module" src="./viewer.js"></script>
+  <script type="module" src="./viewer.js?v=2"></script>
 </head>
 <body>
   <main aria-label="Landslide Alicudi">
     <canvas id="view" tabindex="0" aria-label="Interactive 3D scene. Drag to orbit. Use two fingers to pan and pinch to zoom, or use the arrow keys to pan and Home to reset."></canvas>
     <p id="status" role="status">Loading 3D scene…</p>
+    <details class="about">
+      <summary>
+        <span class="about-title">Landslide Alicudi</span>
+        <span class="about-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="about-body">
+        <p>A landslide that began on 10 November 2026 cut three routes on Alicudi, one of Sicily’s Aeolian Islands. <a href="https://www.rainews.it/amp/tgr/sicilia/articoli/2026/11/alicudi-una-frana-distrugge-le-strade-e-lascia-isolati-tre-borghi-795f08a0-07f5-4a94-b919-d4a5778e4584.html" target="_blank" rel="noopener noreferrer">RAI report (Italian)</a></p>
+        <p>This 3D scene shows the landslide scar beneath the cliffside houses. It was reconstructed from photographs using <a href="https://worldlabs.ai/atlas" target="_blank" rel="noopener noreferrer">World Labs Atlas</a>.</p>
+      </div>
+    </details>
+    <div class="camera-pan" role="group" aria-label="Move camera">
+      <button type="button" data-pan="ArrowUp" aria-label="Move camera up" title="Move camera up" disabled>↑</button>
+      <button type="button" data-pan="ArrowLeft" aria-label="Move camera left" title="Move camera left" disabled>←</button>
+      <button type="button" data-pan="ArrowDown" aria-label="Move camera down" title="Move camera down" disabled>↓</button>
+      <button type="button" data-pan="ArrowRight" aria-label="Move camera right" title="Move camera right" disabled>→</button>
+    </div>
   </main>
 </body>
 </html>

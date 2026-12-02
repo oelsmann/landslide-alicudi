@@ -1,5 +1,6 @@
 const canvas = document.querySelector("#view");
 const status = document.querySelector("#status");
+const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 
 function startingView() {
   const target = [8, -15, 4];
@@ -17,16 +18,20 @@ async function loadScene() {
   try {
     const [response] = await Promise.all([
       fetch("./assets/alicudi.spz"),
-      import("./assets/atlas-viewer.bundle.js"),
+      import("./assets/atlas-viewer.bundle.js?v=2"),
     ]);
     if (!response.ok) throw new Error(`SPZ request returned HTTP ${response.status}.`);
     const bytes = new Uint8Array(await response.arrayBuffer());
     const viewer = await window.createAtlasViewer(canvas, bytes, startingView(), {
       fullscreen: true,
+      initialPan: directions.ArrowUp,
       onFirstFrame: () => { status.hidden = true; },
     });
 
-    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+    for (const button of document.querySelectorAll(".camera-pan button")) {
+      button.addEventListener("click", () => viewer.pan(...directions[button.dataset.pan]));
+      button.disabled = false;
+    }
     canvas.addEventListener("keydown", event => {
       if (event.key === "Home") {
         viewer.reset();
