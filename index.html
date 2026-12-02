@@ -42,27 +42,40 @@
       display: grid;
       place-items: center;
       margin: 0;
-      padding: 24px;
+      padding: clamp(12px, 4vmin, 24px);
       text-align: center;
     }
     #status[hidden] { display: none; }
     .loading-card {
       box-sizing: border-box;
-      width: min(18rem, 100%);
-      padding: 14px 16px;
+      width: min(20rem, 100%);
+      padding: 16px;
       border: 1px solid #ffffff40;
       border-radius: 10px;
       background: var(--panel);
     }
-    .loading-label {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      font-size: 14px;
+    #load-stage { margin: 0; }
+    #load-progress {
+      width: clamp(54px, 23vmin, 96px);
+      aspect-ratio: 1;
+      margin: 14px auto;
+      border-radius: 50%;
+      background: conic-gradient(#e3be80 var(--download-progress, .22turn), #ffffff25 0);
+      mask-image: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
     }
-    #load-percent { color: #f0cc90; font-variant-numeric: tabular-nums; }
-    #load-progress { display: block; width: 100%; height: 8px; margin-top: 10px; accent-color: #e3be80; }
-    #load-progress[hidden] { display: none; }
+    @keyframes loading-spin { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: no-preference) {
+      #load-progress:not([aria-valuenow]) { animation: loading-spin 1.3s linear infinite; }
+    }
+    .loading-details p { margin: 0; font-variant-numeric: tabular-nums; }
+    #load-eta { color: #f0cc90; }
+    #load-bytes, #load-slow { color: #dde5e6; font-size: 13px; }
+    #load-slow { margin-top: 10px; }
+    #load-slow p { margin: 0; }
+    #load-slow p + p { margin-top: 3px; }
+    #local-preview p { margin: 0 0 10px; }
+    #local-preview code { display: block; margin-top: 6px; overflow-wrap: anywhere; }
+    #local-preview a { color: #f0cc90; }
     .about {
       position: absolute;
       bottom: var(--bottom);
@@ -150,18 +163,29 @@
     [data-pan="ArrowRight"] { grid-area: right; }
     .camera-pan #reset-view { grid-area: reset; width: 100%; font-size: 14px; }
   </style>
-  <script type="module" src="./viewer.js?v=4"></script>
 </head>
 <body>
   <main aria-label="Landslide Alicudi">
     <canvas id="view" tabindex="0" aria-label="Interactive 3D scene. Drag to orbit. Use two fingers to pan and pinch to zoom, or use the arrow keys to pan and Home to reset."></canvas>
     <div id="status">
       <div class="loading-card">
-        <div class="loading-label">
-          <span id="load-stage" role="status">Loading 3D scene…</span>
-          <span id="load-percent" aria-hidden="true" hidden></span>
+        <p id="load-stage" role="status">Downloading 3D model…</p>
+        <div id="load-progress" role="progressbar" aria-label="3D model download"></div>
+        <div class="loading-details">
+          <p id="load-eta">Estimating time remaining…</p>
+          <p id="load-bytes">0 MB downloaded</p>
         </div>
-        <progress id="load-progress" aria-label="Loading progress"></progress>
+        <div id="load-slow" hidden>
+          <p>Slow connection. Are you on an island?</p>
+          <p id="load-slow-local" hidden></p>
+        </div>
+      </div>
+      <div class="loading-card" id="local-preview" hidden>
+        <p>The 3D viewer needs a local web server.</p>
+        <p>In the folder containing this page, run
+          <code>python3 -m http.server 8765 --bind 127.0.0.1</code>
+        </p>
+        <a href="http://127.0.0.1:8765/">Open local preview</a>
       </div>
     </div>
     <details class="about" hidden>
@@ -189,5 +213,13 @@
       <button id="reset-view" type="button" disabled>Reset view</button>
     </div>
   </main>
+  <script>
+    if (location.protocol === "file:") {
+      document.querySelector(".loading-card").hidden = true;
+      document.querySelector("#local-preview").hidden = false;
+    } else {
+      import("./viewer.js?v=5");
+    }
+  </script>
 </body>
 </html>
