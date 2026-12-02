@@ -3,7 +3,16 @@ const status = document.querySelector("#status");
 const loadStage = document.querySelector("#load-stage");
 const loadPercent = document.querySelector("#load-percent");
 const loadProgress = document.querySelector("#load-progress");
+const about = document.querySelector(".about");
+const panControls = document.querySelector(".camera-pan");
+const locationMap = document.querySelector("#location-map");
 const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+
+about.addEventListener("toggle", () => {
+  if (about.open && !locationMap.hasAttribute("src")) {
+    locationMap.src = locationMap.dataset.src;
+  }
+});
 
 function startingView() {
   const target = [8, -15, 4];
@@ -64,9 +73,11 @@ async function loadScene() {
       initialPan: directions.ArrowUp,
       flyIn: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? undefined
-        : { distanceScale: 1.85, durationMs: 2800 },
+        : { distanceScale: 2.3, durationMs: 2800 },
       onFirstFrame: () => {
         status.hidden = true;
+        about.hidden = false;
+        panControls.hidden = false;
         for (const button of arrows) button.disabled = false;
         reset.disabled = false;
       },

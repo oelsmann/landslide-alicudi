@@ -102,6 +102,19 @@
     .about-body p { margin: 0 0 8px; }
     .about-body p:last-child { margin-bottom: 0; }
     .about-body a { color: #f0cc90; text-underline-offset: 3px; }
+    .quake-list {
+      margin: 0 0 10px;
+      padding-left: 18px;
+    }
+    .quake-list li + li { margin-top: 6px; }
+    .location-map {
+      display: block;
+      width: 100%;
+      height: 140px;
+      margin: 10px 0 6px;
+      border: 0;
+      border-radius: 6px;
+    }
     .camera-pan {
       position: absolute;
       right: var(--right);
@@ -126,6 +139,7 @@
     .camera-pan button:hover { background: #264049; }
     .camera-pan button:active { background: #38555c; }
     .camera-pan button:disabled { opacity: .55; cursor: default; }
+    .about[hidden], .camera-pan[hidden] { display: none; }
     .about summary:focus-visible, .camera-pan button:focus-visible {
       outline: 2px solid #f0cc90;
       outline-offset: 2px;
@@ -136,7 +150,7 @@
     [data-pan="ArrowRight"] { grid-area: right; }
     .camera-pan #reset-view { grid-area: reset; width: 100%; font-size: 14px; }
   </style>
-  <script type="module" src="./viewer.js?v=3"></script>
+  <script type="module" src="./viewer.js?v=4"></script>
 </head>
 <body>
   <main aria-label="Landslide Alicudi">
@@ -150,17 +164,24 @@
         <progress id="load-progress" aria-label="Loading progress"></progress>
       </div>
     </div>
-    <details class="about">
+    <details class="about" hidden>
       <summary>
         <span class="about-title">Landslide Alicudi</span>
         <span class="about-toggle" aria-hidden="true"></span>
       </summary>
       <div class="about-body">
-        <p>A landslide that began on 10 November 2026 cut three routes on Alicudi, one of Sicily’s Aeolian Islands. <a href="https://www.rainews.it/amp/tgr/sicilia/articoli/2026/11/alicudi-una-frana-distrugge-le-strade-e-lascia-isolati-tre-borghi-795f08a0-07f5-4a94-b919-d4a5778e4584.html" target="_blank" rel="noopener noreferrer">RAI report (Italian)</a></p>
+        <p>A landslide began at Sgurbio on 10 November 2026. The municipality recorded another collapse the next morning, at the same time as an offshore earthquake. The initial trigger remains unconfirmed. <a href="https://www.notiziarioisoleolie.it/news/alicudi-dopo-l-ennesima-frana-ci-sono-due-persone-ancora-isolate-e-15-case-senza-elettricita-di-aldo-di-nora-6126" target="_blank" rel="noopener noreferrer">Municipal ordinance (Italian)</a></p>
+        <ul class="quake-list" aria-label="Nearby earthquakes">
+          <li><strong>11 November, 06:12 local time.</strong> Magnitude ML 4.1 in the southern Tyrrhenian Sea, about 30 km northwest of Alicudi, at 8.2 km depth. <a href="https://ingvterremoti.com/2026/11/11/evento-sismico-nel-mar-tirreno-meridionale-ml-4-1-11-novembre-2026/" target="_blank" rel="noopener noreferrer">INGV report</a></li>
+          <li><strong>23 October.</strong> Magnitude Mw 5.5 in the same offshore sequence, about 30 km northwest of Alicudi, at 9 km depth. <a href="https://ingvterremoti.com/2026/10/23/sequenza-sismica-nel-mar-tirreno-meridionale-23-ottobre-2026/" target="_blank" rel="noopener noreferrer">INGV sequence report</a></li>
+        </ul>
+        <iframe id="location-map" class="location-map" title="Map showing Alicudi and northern Sicily" loading="lazy"
+          data-src="https://www.openstreetmap.org/export/embed.html?bbox=13.82%2C37.98%2C15.1%2C38.75&amp;layer=mapnik&amp;marker=38.5438%2C14.352"></iframe>
+        <p><a href="https://www.openstreetmap.org/?mlat=38.5438&amp;mlon=14.352#map=9/38.43/14.56" target="_blank" rel="noopener noreferrer">Open map</a></p>
         <p>This 3D scene shows the landslide scar beneath the cliffside houses. It was reconstructed from photographs using <a href="https://worldlabs.ai/atlas" target="_blank" rel="noopener noreferrer">World Labs Atlas</a>.</p>
       </div>
     </details>
-    <div class="camera-pan" role="group" aria-label="Move camera">
+    <div class="camera-pan" role="group" aria-label="Move camera" hidden>
       <button type="button" data-pan="ArrowUp" aria-label="Move camera up" title="Move camera up" disabled>↑</button>
       <button type="button" data-pan="ArrowLeft" aria-label="Move camera left" title="Move camera left" disabled>←</button>
       <button type="button" data-pan="ArrowDown" aria-label="Move camera down" title="Move camera down" disabled>↓</button>
