@@ -44,9 +44,25 @@
       margin: 0;
       padding: 24px;
       text-align: center;
-      pointer-events: none;
     }
     #status[hidden] { display: none; }
+    .loading-card {
+      box-sizing: border-box;
+      width: min(18rem, 100%);
+      padding: 14px 16px;
+      border: 1px solid #ffffff40;
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .loading-label {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    #load-percent { color: #f0cc90; font-variant-numeric: tabular-nums; }
+    #load-progress { display: block; width: 100%; height: 8px; margin-top: 10px; accent-color: #e3be80; }
+    #load-progress[hidden] { display: none; }
     .about {
       position: absolute;
       bottom: var(--bottom);
@@ -91,7 +107,7 @@
       right: var(--right);
       bottom: var(--bottom);
       display: grid;
-      grid-template-areas: ". up ." "left down right";
+      grid-template-areas: ". up ." "left down right" "reset reset reset";
       gap: 4px;
       pointer-events: none;
     }
@@ -118,13 +134,22 @@
     [data-pan="ArrowLeft"] { grid-area: left; }
     [data-pan="ArrowDown"] { grid-area: down; }
     [data-pan="ArrowRight"] { grid-area: right; }
+    .camera-pan #reset-view { grid-area: reset; width: 100%; font-size: 14px; }
   </style>
-  <script type="module" src="./viewer.js?v=2"></script>
+  <script type="module" src="./viewer.js?v=3"></script>
 </head>
 <body>
   <main aria-label="Landslide Alicudi">
     <canvas id="view" tabindex="0" aria-label="Interactive 3D scene. Drag to orbit. Use two fingers to pan and pinch to zoom, or use the arrow keys to pan and Home to reset."></canvas>
-    <p id="status" role="status">Loading 3D scene…</p>
+    <div id="status">
+      <div class="loading-card">
+        <div class="loading-label">
+          <span id="load-stage" role="status">Loading 3D scene…</span>
+          <span id="load-percent" aria-hidden="true" hidden></span>
+        </div>
+        <progress id="load-progress" aria-label="Loading progress"></progress>
+      </div>
+    </div>
     <details class="about">
       <summary>
         <span class="about-title">Landslide Alicudi</span>
@@ -140,6 +165,7 @@
       <button type="button" data-pan="ArrowLeft" aria-label="Move camera left" title="Move camera left" disabled>←</button>
       <button type="button" data-pan="ArrowDown" aria-label="Move camera down" title="Move camera down" disabled>↓</button>
       <button type="button" data-pan="ArrowRight" aria-label="Move camera right" title="Move camera right" disabled>→</button>
+      <button id="reset-view" type="button" disabled>Reset view</button>
     </div>
   </main>
 </body>

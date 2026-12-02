@@ -1,5 +1,8 @@
 const canvas = document.querySelector("#view");
 const status = document.querySelector("#status");
+const loadStage = document.querySelector("#load-stage");
+const loadPercent = document.querySelector("#load-percent");
+const loadProgress = document.querySelector("#load-progress");
 const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 
 function startingView() {
@@ -14,24 +17,65 @@ function startingView() {
   ];
 }
 
+async function downloadScene() {
+  const response = await fetch("./assets/alicudi.spz");
+  if (!response.ok) throw new Error(`SPZ request returned HTTP ${response.status}.`);
+  const size = Number(response.headers.get("Content-Length"));
+  const encoding = response.headers.get("Content-Encoding");
+  if (!response.body || !Number.isSafeInteger(size) || size <= 0 || (encoding && encoding !== "identity")) {
+    return new Uint8Array(await response.arrayBuffer());
+  }
+
+  const bytes = new Uint8Array(size);
+  const reader = response.body.getReader();
+  loadProgress.max = size;
+  loadProgress.value = 0;
+  loadPercent.textContent = "0%";
+  loadPercent.hidden = false;
+  let received = 0;
+  try {
+    while (received < size) {
+      const { done, value } = await reader.read();
+      if (done) throw new Error("The Atlas model download was incomplete.");
+      bytes.set(value, received);
+      received += value.byteLength;
+      loadProgress.value = received;
+      loadPercent.textContent = `${Math.floor(100 * received / size)}%`;
+    }
+    return bytes;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function loadScene() {
   try {
-    const [response] = await Promise.all([
-      fetch("./assets/alicudi.spz"),
-      import("./assets/atlas-viewer.bundle.js?v=2"),
+    const [bytes] = await Promise.all([
+      downloadScene(),
+      import("./assets/atlas-viewer.bundle.js?v=3"),
     ]);
-    if (!response.ok) throw new Error(`SPZ request returned HTTP ${response.status}.`);
-    const bytes = new Uint8Array(await response.arrayBuffer());
+    loadStage.textContent = "Preparing 3D scene…";
+    loadPercent.hidden = true;
+    loadProgress.removeAttribute("value");
+    const arrows = document.querySelectorAll("[data-pan]");
+    const reset = document.querySelector("#reset-view");
     const viewer = await window.createAtlasViewer(canvas, bytes, startingView(), {
       fullscreen: true,
       initialPan: directions.ArrowUp,
-      onFirstFrame: () => { status.hidden = true; },
+      flyIn: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? undefined
+        : { distanceScale: 1.85, durationMs: 2800 },
+      onFirstFrame: () => {
+        status.hidden = true;
+        for (const button of arrows) button.disabled = false;
+        reset.disabled = false;
+      },
     });
 
-    for (const button of document.querySelectorAll(".camera-pan button")) {
+    for (const button of arrows) {
       button.addEventListener("click", () => viewer.pan(...directions[button.dataset.pan]));
-      button.disabled = false;
     }
+    reset.addEventListener("click", () => viewer.reset());
     canvas.addEventListener("keydown", event => {
       if (event.key === "Home") {
         viewer.reset();
@@ -44,7 +88,8 @@ async function loadScene() {
     });
   } catch (error) {
     console.error(error);
-    status.textContent = "Couldn’t load the 3D scene. Refresh the page to try again.";
+    loadStage.textContent = "Couldn’t load the 3D scene. Refresh the page to try again.";
+    loadProgress.hidden = loadPercent.hidden = true;
   }
 }
 
